@@ -3,7 +3,7 @@
 
 ## 0. 开场（约 40 秒）
 
-My ideal future mixed reality is that "Where you look, you need no help. The equipment and AI should attend to the rest." It's sounce like another version of "Attention is all u need"
+My ideal future mixed reality is that "You need no help for where or what you're looking. The equipment and AI should attend to the rest." It's sounce like another version of "Attention is all u need"
 
 > 做：拖动注视点，从笔记本电脑慢慢拖到左边的植物，再拖回来。
 
@@ -11,13 +11,13 @@ This shows where I'm looking at, and where my attention is focused.
 
 > 做：点 "What the glasses see"。房间里的东西被框出来，右边显示 AI 找到了几样。
 
-My idea is XR equipments and AI should mark what I am not looking at.
+Based on this, My idea is XR equipments and AI should mark what I am not looking at.
 
 ## 1. Glasses（约 40 秒）
 
 > 做：滚到 Glasses。鼠标依次移到 wide cameras、thermal、mic array，下面的卡片会跟着变。
 
-To make the headset can be a really lightwight equipment, like a glasses, it should only be a sensor and a displayer.
+To make the headset be a really lightwight equipment, like a glasses, it should only be a sensor and a displayer.
 
 And it should sense more things that I can't.
 - （wide cameras）"Wide cameras see more than my eyes."
