@@ -2688,7 +2688,7 @@ const check = async (name, fn) => { await fn(); passed++; console.log('ok -', na
       const fs = require('node:fs');
       const names = (await load('js/scenes/scenes.js')).default().scenes;
       const i = names.findIndex(s => s.name === 'kbdEvents2');
-      assert.deepEqual(names[i + 1], { name: 'rails', path: './rails.js', public: true }); assert.equal(names.length, i + 2);
+      assert.deepEqual(names[i + 1], { name: 'rails', path: './rails.js', public: true });   // (later scenes may follow it)
       const text = fs.readFileSync('js/scenes/rails/data/layout.js', 'utf8');
       const store = St.createStore({ fetch: async () => ({ ok: true, text: async () => text }) });
       const demo = await store.loadLayout();           // the demo layout (its behaviour is checked in rails.test.cjs)
