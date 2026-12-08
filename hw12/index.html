@@ -18,37 +18,25 @@
 <section id="bezel">
 <h2>1. Past the Bezel</h2>
 <canvas class="fig" data-fig="bezel" aria-label="A window dragged with the mouse past the edge of a laptop screen continues on a virtual screen in the same plane"></canvas>
-<p>Drag a window past the edge of the laptop screen with the mouse and it continues, in the same plane, onto a virtual screen (to the left, to the right and above, over the keyboard). It is still the native window, and the app keeps running. For a dorm room, a café or anywhere else a second monitor won't fit, it keeps the real screen on and visible through passthrough, and simply extends the display area outward around it.</ps>
-<ul class="parts">
-<li><b>Extend.</b> A virtual display driver adds virtual monitors at the same scale to the left of, to the right of and above the Windows built-in screen; Windows itself handles moving across them.</li>
-<li><b>Stream.</b> server on the laptop captures the virtual monitors and streams them directly to the headset; the class server only sets up the connection.</li>
-</ul>
-<p>Existing products, Vision Pro, Windows Mixed Reality Link, Virtual Desktop and Immersed, either turn the real screen off or leave the virtual screens floating in the air. While this offers more freedom, it also makes it more difficult for users to manage these windows.</p>
+<p>Drag a window past the edge of the laptop screen with the mouse, and it continues in the same plane onto a virtual screen beside it. It is still the native window, and the app keeps running. The real screen stays on and is seen through passthrough. In a dorm room or a café, where a second monitor will not fit, the display grows outward around the laptop.</p>
+<p>The operating system still manages every window, and the headset draws the extra screens edge to edge with the real bezel. More screen also means more windows to manage, so the project is a window system for the real and the virtual screens together: split screen, the dock, stacking and overlays all work across both. The mouse and keyboard stay the main input; the hands only move windows around.</p>
 </section>
 
 <section id="cue">
 <h2>2. Cue</h2>
 <canvas class="fig" data-fig="cue" aria-label="Walking to the door, only the umbrella's reminder appears; a touch marks it done"></canvas>
-<p>Sticking the to-do list directly onto the item it corresponds to. It remains hidden until it's due or you're not around; you'll receive a notification at the appropriate time, or when you approach it, and it will appear when you look at the item. It's a "cyber sticky note."</p>
-<ul class="parts">
-<li><b>Pin.</b> Touch the thing, type the text and set when it is due; the content is bound to that place.</li>
-<li><b>Save.</b> Pins are stored on the class server in room coordinates and restored the next time the headset goes on, through the room alignment from homework 11 (Walls), so nothing is lost.</li>
-<li><b>Trigger.</b> A pin appears only when you are within 1.5 m, facing it within about 15°, and it is due; a touch marks it
-done.</li>
-</ul>
+<p>Stick the to-do onto the real thing it is about. It stays hidden until it is due, you are near the thing and you are facing it. A touch on the thing marks it done. It is a sticky note that knows when and where to show up.</p>
+<p>Once the things in a room have a place, the room can remember more than reminders. Every touch is saved with its time, so the room can also tell you whether something is already done and where a thing was left. Tasks that repeat take their next due time from that history.</p>
+<p>The door is where this matters most. On the way out, everything you need to take lights up, and a touch ticks each one off.</p>
+<p>Pins are kept on the class server, so the room can be shared: people who live together can leave pins for each other.</p>
 </section>
 
 <section id="hands">
 <h2>3. Hand over Hand</h2>
 <canvas class="fig" data-fig="hands" aria-label="A blue hand shows one step at a time; the next step starts when the learner's hand gets there"></canvas>
-<p>Instruction manuals in text or 2D media are ultimately not intuitive, so a "first-person perspective demonstration" can be introduced. Then, any beginner standing in front of the same device can see a standard operating demonstration from a first-person view. The head-mounted device only needs to record 25 joints in each hand, thus allowing for efficient playback of hand movements on buttons and tracking of the learner's progress.</p>
-<ul class="parts">
-<li><b>Record.</b> Captures the hands' motion and splits it into steps automatically wherever a fingertip rests on a
-control.</li>
-<li><b>Anchor.</b> Two touches on the device bind the recording to it, so the virtual hands still line up with the real buttons even if the device is moved later.</li>
-<li><b>Follow.</b> Loops the current step until the learner's fingertip reaches its target, then moves on.</li>
-</ul>
-<p>Microsoft Dynamics 365 Guides needs someone to build each tutorial by hand from cards and 3D models. Here you do the task once, and the recorded hands are the tutorial.</p>
+<p>Ordinary 2D instructions, such as videos, pictures or text, are often not intuitive, so it is better to record a person doing the task from a first-person view. Later, anyone at the same device sees those hands on the real controls, from their own point of view, one step at a time.</p>
+<p>The recording splits into steps by itself, and the author can edit it afterwards. Steps can branch, and while the learner follows, a wrong touch is marked and a step they get stuck on plays again.</p>
+<p>A tutorial belongs to a device model, so one recording works on every device of that model. Walking up to a device shows the tutorials made for it, and every learner's run shows the author which step needs fixing.</p>
 </section>
 
 </body>
