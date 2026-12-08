@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three candidates for a final project</title>
+<link rel="stylesheet" href="style.css">
+<!-- Classic scripts (file:// works). wire.js first: the shared projection and drawing; then one file per figure. -->
+<script src="wire.js" defer></script>
+<script src="fig-bezel.js" defer></script>
+<script src="fig-cue.js" defer></script>
+<script src="fig-hands.js" defer></script>
+</head>
+<body>
+
+<h1>Three candidates for a final project</h1>
+
+<section id="bezel">
+<h2>1. Past the Bezel</h2>
+<canvas class="fig" data-fig="bezel" aria-label="A window dragged with the mouse past the edge of a laptop screen continues on a virtual screen in the same plane"></canvas>
+<p>Drag a window past the edge of the laptop screen with the mouse and it continues, in the same plane, onto a virtual screen (to the left, to the right and above, over the keyboard). It is still the native window, and the app keeps running. For a dorm room, a café or anywhere else a second monitor won't fit, it keeps the real screen on and visible through passthrough, and simply extends the display area outward around it.</ps>
+<ul class="parts">
+<li><b>Extend.</b> A virtual display driver adds virtual monitors at the same scale to the left of, to the right of and above the Windows built-in screen; Windows itself handles moving across them.</li>
+<li><b>Stream.</b> server on the laptop captures the virtual monitors and streams them directly to the headset; the class server only sets up the connection.</li>
+</ul>
+<p>Existing products, Vision Pro, Windows Mixed Reality Link, Virtual Desktop and Immersed, either turn the real screen off or leave the virtual screens floating in the air. While this offers more freedom, it also makes it more difficult for users to manage these windows.</p>
+</section>
+
+<section id="cue">
+<h2>2. Cue</h2>
+<canvas class="fig" data-fig="cue" aria-label="Walking to the door, only the umbrella's reminder appears; a touch marks it done"></canvas>
+<p>Sticking the to-do list directly onto the item it corresponds to. It remains hidden until it's due or you're not around; you'll receive a notification at the appropriate time, or when you approach it, and it will appear when you look at the item. It's a "cyber sticky note."</p>
+<ul class="parts">
+<li><b>Pin.</b> Touch the thing, type the text and set when it is due; the content is bound to that place.</li>
+<li><b>Save.</b> Pins are stored on the class server in room coordinates and restored the next time the headset goes on, through the room alignment from homework 11 (Walls), so nothing is lost.</li>
+<li><b>Trigger.</b> A pin appears only when you are within 1.5 m, facing it within about 15°, and it is due; a touch marks it
+done.</li>
+</ul>
+</section>
+
+<section id="hands">
+<h2>3. Hand over Hand</h2>
+<canvas class="fig" data-fig="hands" aria-label="A blue hand shows one step at a time; the next step starts when the learner's hand gets there"></canvas>
+<p>Instruction manuals in text or 2D media are ultimately not intuitive, so a "first-person perspective demonstration" can be introduced. Then, any beginner standing in front of the same device can see a standard operating demonstration from a first-person view. The head-mounted device only needs to record 25 joints in each hand, thus allowing for efficient playback of hand movements on buttons and tracking of the learner's progress.</p>
+<ul class="parts">
+<li><b>Record.</b> Captures the hands' motion and splits it into steps automatically wherever a fingertip rests on a
+control.</li>
+<li><b>Anchor.</b> Two touches on the device bind the recording to it, so the virtual hands still line up with the real buttons even if the device is moved later.</li>
+<li><b>Follow.</b> Loops the current step until the learner's fingertip reaches its target, then moves on.</li>
+</ul>
+<p>Microsoft Dynamics 365 Guides needs someone to build each tutorial by hand from cards and 3D models. Here you do the task once, and the recorded hands are the tutorial.</p>
+</section>
+
+</body>
+</html>
