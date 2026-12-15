@@ -10,6 +10,7 @@ import { stopStereoLoopingAudio } from "./util/stereo-audio.js";
 
 window.currentName = '';
 window.currentID   = -1;
+window.isHandsPractice = () => window.onlyScene === 'hands' || window.currentName === 'hands';
 
 // scene state
 
@@ -166,7 +167,7 @@ const addDemoButtons = (demoNames, scenesInit) => {
       .textBox('', .05);
    }
 
-   if (window.onlyScene)
+   if (window.onlyScene && window.onlyScene !== 'hands')
       header.style.maxWidth = '176px';
 
    if (! window.onlyScene)

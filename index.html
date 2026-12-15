@@ -31,6 +31,33 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <link rel="stylesheet" href="css/common.css" />
 
   <title>VR-2026-Fall</title>
+  <script>
+    {
+      const params = new URLSearchParams(location.search);
+      const hands = params.get('hands');
+      window.handsDiagnostics = hands === 'log' || params.get('handsLog') === '1';
+      if (hands === '1' || hands === 'log') {
+        window.onlyScene = 'hands';
+        document.documentElement.lang = 'en';
+        document.documentElement.classList.add('hands-only');
+        document.title = window.handsDiagnostics ? 'Hands That Wait for You · Diagnostics' : 'Hands That Wait for You';
+      }
+    }
+  </script>
+  <style>
+    @font-face { font-family: HandsSC; src: url(/js/scenes/hands/caption.woff); font-weight: 500; }
+    .hands-only header { background: transparent; display: flex; flex-direction: column; align-items: flex-start; }
+    .hands-only header > :not(.webvr-ui-button, #hands-options) { display: none !important; }
+    .hands-only .webvr-ui-title { font: 500 clamp(14px, 4.6vw, 17px) system-ui, sans-serif; white-space: nowrap; }
+    #hands-options {
+      order: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px;
+      box-sizing: border-box; max-width: 100%;
+      margin-top: 8px; padding: 0 16px; border-radius: 24px; background: #122337;
+      font: 500 16px/46px system-ui, sans-serif; color: white; white-space: nowrap;
+    }
+    #hands-options a { color: #a4daff; text-underline-offset: 4px; }
+    .hands-only #hands-address { font: 500 19px/1.65 system-ui, sans-serif; color: #122337; margin: 12vh auto; max-width: 24em; }
+  </style>
 
   <script src="js/util/peerjs.min.js"></script>
   <script src='server/client.js'></script>
@@ -38,18 +65,12 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <script src='js/wizard/lib.js'></script>
   <script src='js/wizard/molecules.js'></script>
 
-  <script src="https://cdn.jsdelivr.net/npm/resonance-audio/build/resonance-audio.min.js"></script>
-  <script src="https://www.gstatic.com/external_hosted/omnitone/build/omnitone.min.js"></script>
-
-<!--   <script src="js/third-party/resonance-audio.min.js"></script> -->
   <!-- <script src="https://corelink.hpc.nyu.edu/client/browser/corelink.browser.lib.js"></script> -->
   <script src="js/third-party/corelink.browser.lib.js"></script>
   <!-- this is the library-->
   <!-- <script src="https://cdn.plot.ly/plotly-latest.min.js"></script> -->
   <!-- <script src="js/third-party/plotly-latest.min.js"></script> -->
   <script src="js/buffer-browser.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <!-- script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <!-- <script src=https://cdn.jsdelivr.net/npm/@croquet/croquet@1.1.0-18></script> -->
 </head>
@@ -75,7 +96,49 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     <audio id="local_webrtc" autoplay></audio>
   </div>
 
-  <script type="module" src="/js/main.js"></script>
+  <script type="module">
+    // The headset practice uses native WebXR hands and Web Audio, even on a LAN without internet.
+    const practice = window.onlyScene === 'hands';
+    if (practice && !window.isSecureContext) {
+      const note = document.createElement('p');
+      note.id = 'hands-address';
+      note.textContent = 'Open a trusted HTTPS address on your headset, or follow the course instructions to enable this computer’s development address.';
+      document.body.append(note);
+    } else if (practice) {
+      const options = document.createElement('div');
+      options.id = 'hands-options';
+      if (window.handsDiagnostics) {
+        const status = document.createElement('span');
+        status.id = 'hands-status';
+        status.setAttribute('role', 'status');
+        status.textContent = 'Connecting to logs…';
+        options.append(status);
+      }
+      const toggle = document.createElement('a');
+      const entry = new URL(location.href);
+      entry.searchParams.set('hands', window.handsDiagnostics ? '1' : 'log');
+      entry.searchParams.delete('handsLog');
+      toggle.href = entry.href;
+      toggle.textContent = window.handsDiagnostics ? 'Disable diagnostics' : 'Enable diagnostics';
+      options.append(toggle);
+      document.getElementById('header').append(options);
+    } else {
+      await Promise.all([
+        'https://cdn.jsdelivr.net/npm/resonance-audio/build/resonance-audio.min.js',
+        'https://www.gstatic.com/external_hosted/omnitone/build/omnitone.min.js',
+        'https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js',
+        'https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js',
+      ].map(src => new Promise(done => {
+        const script = document.createElement('script');
+        script.async = false;
+        script.src = src;
+        if (src.includes('@mediapipe')) script.crossOrigin = 'anonymous';
+        script.onload = script.onerror = done;
+        document.head.append(script);
+      })));
+    }
+    if (!practice || window.isSecureContext) await import('/js/main.js');
+  </script>
 
 </body>
 

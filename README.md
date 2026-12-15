@@ -2,6 +2,14 @@
 
 Coursework for CSCI-GA.3033-097 Virtual Reality, Fall 2026, based on the [class repository](https://github.com/futurerealitylab/VR-2026-Fall).
 
+## Final Project · Hands That Wait for You
+
+头显打开课程服务的 `/?hands=1`，点 **Start practice**。掌心向上，等蓝手[搭上你的手指](doc/hands-arrival.webp)，握拳进入动作架。捏住小手向胸前拉，第一次学同学分享的动作时，先看一遍完整示范。
+
+跟练时看[视野上方的时间轴](doc/hands-timeline.png)。转出去亮半格，转回来才算一次。沿直箭头移动，顺着弧形箭头转腕。出现缩短的光圈时等它消失，看到「Hold still」时停稳，听到结束提示就可以放下手。
+
+在空处连捏两次录制，回放时右手连捏两次存本机，左手连捏两次分享。详见[双头显练习和测试说明](doc/hands.md)。排查问题时，点「Enable diagnostics」或打开 `/?hands=log`，看到[Logs connected](doc/hands.md#练习日志)后再进入练习。
+
 ## HW4: Spellcode — Root Access
 
 Spellcode is a cooperative VR game against the system itself. The gunner fires

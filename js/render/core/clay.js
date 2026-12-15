@@ -2190,7 +2190,7 @@ let fl = 5;                                                          // CAMERA F
    this.animate = view => {
       clientStateSharing.update();
       window.timestamp++;
-      window.needUpdateInput = true;
+      window.needUpdateInput = !window.isHandsPractice();
       window.mySharedObj = [];
       this.updatePgm();
       this.model = model;
@@ -2200,7 +2200,7 @@ let fl = 5;                                                          // CAMERA F
       setUniform('3f', 'uViewPosition', posePosition.x, posePosition.y, posePosition.z);
 
       for (let hand in this.controllerWidgets)
-         if (window.handtracking)
+         if (window.handtracking || window.isHandsPractice())
             this.controllerWidgets[hand].scale(0);
          else {
             let i = 0;

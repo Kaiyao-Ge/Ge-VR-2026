@@ -308,6 +308,7 @@ export class WebXRButton {
    * @param {string} [options.textEnterXRTitle] set the text for Enter XR
    * @param {string} [options.textXRNotFoundTitle] set the text for when a XR display is not found
    * @param {string} [options.textExitXRTitle] set the text for exiting XR
+   * @param {string} [options.textRequestFailed] show this message on the button after a failed session request
    * @param {string} [options.color] text and icon color
    * @param {string} [options.background] set to false for no brackground or a color
    * @param {string} [options.corners] set to 'round', 'square' or pixel value representing the corner radius
@@ -483,8 +484,13 @@ export class WebXRButton {
           // Reaching this point indicates that the session request has failed
           // and we should communicate that to the user somehow.
           let errorMsg = `XRSession creation failed: ${err.message}`;
-          this.setTooltip(errorMsg);
-          console.error(errorMsg);
+          if (this.options.textRequestFailed) {
+            this.setTitle(this.options.textRequestFailed);
+            console.warn(errorMsg);
+          } else {
+            this.setTooltip(errorMsg);
+            console.error(errorMsg);
+          }
 
           // Disable the button momentarily to indicate there was an issue.
           this.__setDisabledAttribute(true);
@@ -492,6 +498,7 @@ export class WebXRButton {
           setTimeout(() => {
             this.__setDisabledAttribute(false);
             this.domElement.setAttribute("error", "false");
+            if (this.options.textRequestFailed) this.__updateButtonState();
           }, 1000);
         });
       }
@@ -505,15 +512,15 @@ export class WebXRButton {
   __updateButtonState() {
     if (this.session) {
       this.setTitle(this.options.textExitXRTitle);
-      this.setTooltip("Exit XR presentation");
+      this.setTooltip(this.options.textExitXRTitle === "EXIT AR" ? "Exit XR presentation" : this.options.textExitXRTitle);
       this.__setDisabledAttribute(false);
     } else if (this._enabled) {
       this.setTitle(this.options.textEnterXRTitle);
-      this.setTooltip("Enter XR");
+      this.setTooltip(this.options.textEnterXRTitle === "ENTER AR" ? "Enter XR" : this.options.textEnterXRTitle);
       this.__setDisabledAttribute(false);
     } else {
       this.setTitle(this.options.textXRNotFoundTitle);
-      this.setTooltip("No XR headset found.");
+      this.setTooltip(this.options.textXRNotFoundTitle === "AR NOT FOUND" ? "No XR headset found." : this.options.textXRNotFoundTitle);
       this.__setDisabledAttribute(true);
     }
   }

@@ -287,6 +287,7 @@ function initWebcam() {
 
 let recognition = null;
 function initWebSpeech() {
+    if (window.onlyScene === 'hands') return;
     // if (! isSpeechRecognitionEnabled)
     //    return;
 
@@ -330,6 +331,13 @@ function initWebSpeech() {
 
 export function initXR() {
     xrButton = new WebXRButton({
+        ...window.onlyScene === 'hands' && {
+            textEnterXRTitle: window.handsDiagnostics ? 'Start practice · Send logs' : 'Start practice',
+            textXRNotFoundTitle: 'Use a headset',
+            textExitXRTitle: 'Exit practice',
+            textRequestFailed: 'Could not start · Try again',
+            color: '#cdecff', background: '#122337', corners: 'round', disabledOpacity: 1,
+        },
         onRequestSession: onRequestSession,
         onEndSession: onEndSession,
     });
@@ -341,7 +349,7 @@ export function initXR() {
             xrButton.enabled = supported;
             window.vr = supported;
             window.avatars[window.playerid].vr = window.vr;
-            handTrackerInit();
+            if (window.onlyScene !== 'hands') handTrackerInit();
             global.setIsImmersive(supported);
             initWebSpeech();
             navigator.xr.requestSession("inline").then(onSessionStarted);
@@ -355,7 +363,7 @@ export function initXR() {
 
 
     } else {
-        handTrackerInit();
+        if (window.onlyScene !== 'hands') handTrackerInit();
         initWebSpeech();
         console.warn("navigator.xr unavailable");
     }
@@ -437,6 +445,7 @@ function setObjSync() {
 
 function setSharedObjSync() {
     setInterval(function () {
+        if (window.isHandsPractice()) return;
         var objJson =  window.mySharedObj; 
         var headMat = [];
              for(let j = 0; j < 16; j ++) {
@@ -638,7 +647,7 @@ async function onSessionStarted(session) {
     initGL();
     initHands();
     //initAudioVolume();
-    initWebcam();
+    if (window.onlyScene !== 'hands') initWebcam();
     await scenesSetup();
     // scene.inputRenderer.useProfileControllerMeshes(session);
 
@@ -914,7 +923,7 @@ function updateInputSources(session, frame, refSpace) {
         ]);
         // vec3.transformMat4(cursorPos, cursorPos, inputPose.targetRay.transformMatrix);
 
-        global.scene().inputRenderer.addCursor(cursorPos);
+        if (!window.isHandsPractice()) global.scene().inputRenderer.addCursor(cursorPos);
         if (inputSource.hand) {
             window.handtracking = true;
             for (const box of boxes[inputSource.handedness]) {

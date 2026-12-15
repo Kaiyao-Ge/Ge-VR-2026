@@ -56,6 +56,7 @@ app.use(express.static("./"));
 // handle uploaded files
 app.use(bodyParser.json({ limit: '5mb' })); // tool loops resend the whole conversation
 app.use(bodyParser.urlencoded({ extended: true }));
+require('./hands.js')(app);
 
 // Add raw body parser for speech endpoint
 app.use('/api/wit/speech', bodyParser.raw({ type: 'audio/raw', limit: '10mb' }));

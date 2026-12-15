@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>会等你的手 · 跟练引导草图</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#152232;background:#f3f5f8;--blue:#1268d6;--muted:#536379;--line:#dce3eb}
+body,h1,p{margin:0}
+body{min-height:100vh;background:linear-gradient(180deg,#fafbfc,#eef2f7);font-size:15px;line-height:1.5}
+button,input,select{font:inherit;accent-color:var(--blue)}
+button,select{border:0;cursor:pointer;color:inherit;background:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:0 14px;min-height:40px;border-radius:12px;font-weight:550;transition:background .16s,color .16s,box-shadow .16s}
+button:hover{background:#e7eef7}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.38;cursor:default;transform:none}
+:focus-visible{outline:3px solid #70adff;outline-offset:3px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+main{width:min(1120px,93vw);margin:auto;padding:clamp(16px,3.6vh,44px) 0 30px}
+header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin:0 2px 22px}
+h1{font-size:clamp(23px,2.4vw,31px);font-weight:670;letter-spacing:.015em;line-height:1.28}
+.brand{display:flex;align-items:center;gap:13px}
+.brand>svg{width:45px;height:45px;stroke-width:2.4}
+.kicker{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.12em}
+.switch{display:inline-flex;gap:3px;background:#e8ecf2;border-radius:14px;padding:4px}
+.switch button{font-size:14px;color:#53637a;min-height:35px;padding:0 17px;border-radius:10px;flex:auto}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #31436225;color:#13273f}
+section{border:1px solid #d8e0eb;border-radius:28px;background:#fff;box-shadow:0 14px 40px #2339510b;overflow:hidden}
+#scene{position:relative;height:clamp(438px,55vh,620px);isolation:isolate;background:#0b2030;overflow:hidden;color:#fff;cursor:grab;touch-action:none;user-select:none}
+#scene:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.reset{position:absolute;z-index:1;top:21px;display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.02em;color:#cee2f5}
+#end{left:20px;right:auto}
+.reset{right:20px;min-height:36px;padding:0 12px;background:#10233470;border:1px solid #dceeff32;border-radius:20px}
+.reset:hover{background:#273f58}
+.hud{position:absolute;left:50%;top:10%;transform:translateX(-50%);width:max-content;min-width:min(366px,91%);max-width:94%;pointer-events:none;text-align:center;filter:drop-shadow(0 6px 14px #020a1840)}
+.plate{background:linear-gradient(156deg,#152b41e8,#0a1728e6);border:1px solid #b0d6f844;border-radius:24px;padding:9px 21px;box-shadow:inset 0 1px 0 #ffffff0c;backdrop-filter:blur(22px)}
+#instruction{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(19px,1.95vw,24px);font-weight:640;line-height:1.3;letter-spacing:.025em}
+#tally{font-size:.7em;color:#9ceaff;font-weight:590;letter-spacing:0;font-variant-numeric:tabular-nums}
+#sub{margin-top:3px;font-size:15px;color:#d6e6f8;min-height:1.48em}
+#rail{display:flex;align-items:stretch;justify-content:center;gap:7px;margin-top:7px}
+.step{display:grid;align-content:start;gap:3px;flex:1;min-width:54px;color:#a8bed4;font-size:13px;white-space:nowrap}
+.line{display:flex;gap:2px;height:5px;overflow:hidden;border-radius:8px;background:#92acc031}
+.line i{flex:1;background:#41556c;position:relative}
+.line i::after{content:"";position:absolute;inset:0;background:#97eedf;transform:scaleX(var(--u,0));transform-origin:left}
+.step.now,.step.done{color:#97eedf}
+.step.now{color:#fff;font-weight:600}
+.step.now i.active{background:#3d7795}
+.step.now i.active::after{background:#52dcff;filter:drop-shadow(0 0 4px #33dfff)}
+.step.now .line{box-shadow:0 0 10px #7adaff40}
+.step.done span:before{content:"✓ ";font-weight:700}
+.hud.pass .plate{border-color:#92fae182}
+.hud.pass #instruction,.hud.pass #tally{color:#a3f7df}
+.hud.review #sub{color:#ffda9f}
+.hud.stop .plate{border-color:#bcf4fdb0}
+#rail.detail .step{min-width:38px}
+#rail.detail{gap:6px}
+#rail.detail .step.done span:before{content:""}
+#rail .step.needs{color:#ffcf84}#rail .step.needs .line i::after{background:#ffcf84}
+#rail .step.needs span:before{content:""}
+#rail .step.now span{text-shadow:0 0 10px #46caff99}
+.controls{padding:20px 26px 21px}
+.bar{gap:14px}
+.primary{background:var(--blue);color:white;min-width:123px;height:45px;border-radius:24px;box-shadow:0 2px 5px #0258aa1a}
+.primary:hover{background:#085abb}
+.icon{min-width:39px;height:42px;padding:0;border-radius:50%;color:#233951}
+#seek{flex:1;min-width:60px;width:100%;cursor:pointer;margin:0;height:36px;appearance:none;background:transparent}
+#seek::-webkit-slider-runnable-track{height:5px;border-radius:8px;background:linear-gradient(90deg,var(--blue) var(--fraction),#dfe7f0 var(--fraction))}
+#seek::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:white;border:2px solid var(--blue);box-shadow:0 1px 5px #07305242;margin-top:-6px}
+#seek::-moz-range-track{height:5px;border-radius:8px;background:#dfe7f0}
+#seek::-moz-range-progress{background:var(--blue)}
+#seek::-moz-range-thumb{background:white;border:2px solid var(--blue)}
+#position{font-size:14px;color:#405167;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sound[aria-pressed=true]{color:var(--blue);background:#e5f2ff}
+.row{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);gap:12px 22px;flex-wrap:wrap}
+label,.pref{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+select{font-size:14px;color:#23354b;padding:9px 11px;border-radius:10px;background:#eef2f7;font-weight:550}
+footer{margin:19px 4px 0;color:#52627a;font-size:14px}
+footer p{line-height:1.75}
+footer strong{color:#213751}
+#note{display:block;margin-top:4px;color:#64758a;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:940px){
+ main{width:min(94vw,820px)}.row{justify-content:flex-start}.controls{padding:16px 18px}
+ .switch button{padding:0 12px}label,.pref{gap:8px}#scene{height:clamp(438px,55vh,550px)}
+}
+@media(max-width:700px){
+ main{width:100%;padding:18px 12px 24px}header{flex-wrap:wrap;margin:0 2px 14px;gap:15px}.brand>svg{width:36px;height:36px}.kicker{font-size:11px}
+ .brand{gap:9px}header>.switch{width:100%}section{border-radius:22px}#scene{height:clamp(408px,58vh,520px)}
+ .reset{top:10px;font-size:12px;right:9px}#end{left:9px}
+ .hud{top:15%;min-width:min(320px,93%)}.plate{border-radius:20px;padding:8px 12px}
+ #instruction{font-size:20px;gap:8px}#sub{font-size:14px}.step{min-width:40px;font-size:12px}
+ #rail.detail .step{min-width:28px;font-size:12px}#rail.detail .step.done span:before{content:""}
+ .bar{gap:5px}.primary{min-width:0;padding:0 14px}.controls{padding:13px 12px 16px}
+ #position{display:none}.row{gap:10px 15px;margin-top:11px;padding-top:13px;justify-content:space-between}
+ .pref{justify-content:space-between;flex:1 0 100%}.pref .switch{flex:1;max-width:310px}
+ .switch button{font-size:13px}label{font-size:13px}select{font-size:13px;padding:9px 5px}
+ footer{font-size:13px;margin:13px 4px 0}#note{font-size:12px}
+}
+@media(max-width:410px){
+ .controls{padding-inline:9px}.row{gap:9px}.primary{font-size:13px;padding-inline:10px}.bar{gap:2px}
+ .icon{min-width:34px}.hud{width:94%}.plate{padding:8px}#instruction{font-size:18px}#sub{font-size:13px}
+ #rail{gap:3px}.switch button{padding-inline:9px}.reset{min-height:33px}
+ label{gap:3px}#seek{min-width:36px}
+}
+@media(max-width:740px){
+ #scene[data-anchor=world] .reset{top:auto;bottom:10px}
+}
+#scene[data-anchor=bottom] .plate{padding-block:5px;border-radius:18px}
+#scene[data-anchor=bottom] #rail{margin-top:4px}
+#scene[data-anchor=bottom] #sub{margin-top:0}
+#scene[data-anchor=bottom] #instruction{font-size:19px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#1268d6" stroke="none"/><g stroke="#fff"><path d="M10 17v10m6-16v22m6-24v26m6-22v18m6-14v8"/><path stroke="#7df1f3" d="M10 23v4m6-8v14m6-15v17m6-13v9m6-8v2"/></g></svg>
+      <div><h1>会等你的手</h1><div class="kicker">跟练引导 · 交互草图</div></div>
+    </div>
+    <div class="switch" role="group" aria-label="示例动作">
+      <button id="turn" aria-pressed="true">双手转腕</button>
+      <button id="move" aria-pressed="false">横移与停顿</button>
+    </div>
+  </header>
+  <section aria-label="模拟头显画面与演示控制">
+    <div id="scene" role="group" aria-label="模拟头显视野。可拖动画面转头，或按模拟低头按钮。">
+      <canvas id="world" aria-hidden="true"></canvas>
+      <button class="reset" id="end">看最后一步</button>
+      <button class="reset" id="look" title="点击模拟低头，再点回正"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="3"/></svg><span>模拟低头</span></button>
+      <div class="hud" id="hud">
+        <div class="plate">
+          <div id="instruction"><span id="title"></span><span id="tally"></span></div>
+          <div id="sub"></div>
+          <div id="rail" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div role="status" class="sr" id="live"></div>
+    </div>
+    <div class="controls">
+      <div class="bar">
+        <button class="primary" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5q0-2 2-1l12 7q2 1 0 2l-12 7q-2 1-2-1Z" fill="currentColor" stroke="none"/></svg><span id="playText">播放演示</span></button>
+        <button class="icon" id="prev" aria-label="上一步" title="上一步（←）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14m13 0L9 12l10-7Z"/></svg></button>
+        <input type="range" id="seek" min="0" step="0.01" value="0" aria-label="浏览动作进度">
+        <button class="icon" id="next" aria-label="下一步" title="下一步（→）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 19l10-7L5 5Z"/></svg></button>
+        <span id="position"></span>
+        <button class="icon" id="sound" aria-label="提示音" aria-pressed="false" title="开启提示音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4Z"/><path id="waves" d="M16 10l5 5m0-5-5 5"/></svg></button>
+      </div>
+      <div class="row">
+        <div class="pref"><span>进度显示</span>
+          <div class="switch" role="group" aria-label="进度显示">
+            <button id="group" aria-pressed="true">按往返</button>
+            <button id="split" aria-pressed="false">按分段</button>
+          </div>
+        </div>
+        <label>提示位置<select id="anchor">
+          <option value="top">视野上方</option><option value="bottom">视野下方</option><option value="world">随身体固定</option>
+        </select></label>
+        <label>模拟结果<select id="result"><option value="review">有一处需复习</option><option value="pass">顺利通过</option></select></label>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <p><strong id="headline">向外再转回，算一次往返。</strong> <span id="explain"></span>
+    <span id="note">拖动画面模拟转头，按空格播放或暂停，左右键逐步查看。这里用合成动作演示，不采集手势。</span></p>
+  </footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const smooth=t=>clamp(t)**2*(3-2*clamp(t));
+const rad=Math.PI/180;
+const scene=$('scene'), canvas=$('world'), ctx=canvas.getContext('2d'), hud=$('hud');
+
+// shortcut: one shared wrist angle, use the recorded motion axes for real clips.
+function segment(points) {
+  const keys=[points[0]];
+  let peak=points[0], direction=0;
+  for(const value of points){
+    const change=value-peak;
+    if(change*direction<=0){
+      if(Math.abs(change)<6) continue;
+      if(direction) keys.push(peak);
+      direction=Math.sign(change);
+    }
+    peak=value;
+  }
+  if(direction) keys.push(peak);
+  const strokes=keys.slice(1).map((b,i)=>({a:keys[i],b,delta:b-keys[i]}));
+  const pairs=[];
+  for(let i=0;i<strokes.length;){
+    const a=strokes[i].delta,b=strokes[i+1]?.delta;
+    const back=a*b<0 && Math.abs(a+b)<.3*Math.max(Math.abs(a),Math.abs(b));
+    pairs.push({i,n:back?2:1});
+    i+=back?2:1;
+  }
+  return {strokes,pairs};
+}
+const trace=[-12,-26,-40,-22,18,42,19,-44,-14,24,41,-13,-42,-17,12,41,10,-25,-40];
+const {strokes,pairs}=segment(trace);
+const total=pairs.filter(p=>p.n===2).length;
+console.assert(strokes.length===7 && pairs[0].n===1 && total===3, '示例应分成起势和三次往返');
+console.assert(segment([0,40,40,38,41,0]).pairs[0]?.n===2, '在折返点短暂停留仍算一次往返');
+const turnStages=strokes.map(({a,b,delta},i)=>{
+  const out=delta>0, group=pairs.findIndex(p=>i>=p.i && i<p.i+p.n);
+  const last=i===strokes.length-1, half=i-pairs[group].i;
+  return {a,b,group,half,kind:'turn',duration:i?1.26:1.45,
+    label:!i?'起势':out?'向外':'转回',
+    title:!i?'摆好起势':last?'向内转回就停':out?'双手向外转':'双手向内转回',
+    tally:!i?'共 '+total+' 次往返':group===total?'最后一次':'第 '+group+' / '+total+' 次',
+    sub:!i?'向外转，再转回，算一次':last?'转回后保持一下，不用再转':out?'下一步，向内转回':`转回后还剩 ${total-group} 次`,
+  };
+});
+const moveStages=[
+  {kind:'move',a:-1,b:1,duration:2.3,label:'向右',title:'右手向右移',sub:'到右侧后，停一下'},
+  {kind:'hold',a:1,b:1,duration:1.45,label:'停顿',title:'在这里停一下',sub:'等光圈消失，再向左折返'},
+  {kind:'move',a:1,b:-1,duration:2.3,label:'向左',title:'向左折返就停',sub:'到左侧后保持一下，不用再移'}
+].map((s,i)=>({...s,group:i,half:0,tally:'第 '+(i+1)+' / 3 步'}));
+let turn=true, grouped=true, pos=0, playing=false, lastTime, audio, sound=false;
+let yaw=0, pitch=0, drag, w, h, scale, headX, headY;
+const stages=()=>turn?turnStages:moveStages;
+const index=()=>Math.floor(pos);
+const final=()=>stages().length+1;
+const isStop=()=>index()===stages().length;
+const isEnd=()=>index()===final();
+const current=()=>stages()[Math.min(index(),stages().length-1)];
+const pressed=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
+const t=(key,text)=>{if($(key).textContent!==text)$(key).textContent=text};
+function makeRail(){
+  const groupedView=grouped&&turn;
+  const list=groupedView?pairs:stages().map((s,i)=>({i,n:1}));
+  $('rail').classList.toggle('detail',turn&&!groupedView);
+  $('rail').replaceChildren(...list.map(({i,n},g)=>{
+    const node=document.createElement('div');
+    node.className='step';
+    const label=groupedView&&g?'第 '+g+' 次':stages()[i].label;
+    node.innerHTML='<div class="line">'+'<i></i>'.repeat(n)+'</div><span>'+label+'</span>';
+    return node;
+  }));
+}
+function display(){
+  const s=current(), n=stages().length, idx=index(), stop=isStop(), end=isEnd(), review=$('result').value==='review';
+  const split=turn&&!grouped;
+  const now=split?Math.min(idx,n-1):s.group, half=split?0:s.half;
+  let title=s.title, tally=split?'第 '+(idx+1)+' / '+n+' 步':s.tally, sub=s.sub;
+  if(split&&!stop&&!end) sub=idx===n-1?'这是最后一步，转回后停住':'下一步，'+turnStages[idx+1].title;
+  if(stop){
+    title='到位了，保持一下';tally='';sub=turn?'不用再转，双手停在这里':'右手停在这里，马上完成';
+  }else if(end){
+    title='本轮结束';tally=turn&&!split?total+' 次往返已完成':n+' 步已完成';
+    sub=review?'可以放下手 · '+(turn?'下次留意起势时的掌心朝向':'下次在右侧多停一下'):'可以放下手 · 这一轮已通过';
+  }else if(!playing&&pos%1>.05&&s.kind!=='hold'){
+    sub='蓝手在等你 · '+(idx===n-1?'到位就停':'沿箭头继续');
+  }
+  t('title',title); t('tally',tally);t('sub',sub);
+  t('live',[title,tally,sub].filter(Boolean).join('。'));
+  hud.className='hud'+(end?(review?' review':' pass'):stop||s.kind==='hold'?' stop':'');
+  [...$('rail').children].forEach((el,g)=>{
+    const complete=end||g<now, active=!end&&g===now;
+    el.className='step'+(complete?' done':active?' now':'')+(end&&review&&g===(turn?0:1)?' needs':'');
+    [...el.querySelectorAll('i')].forEach((line,k)=>{
+      const filled=complete||active&&(k<half||stop);
+      line.className=active&&k===half?'active':'';
+      line.style.setProperty('--u',filled?1:active&&k===half?(.09+.89*(pos-idx)).toFixed(3):0);
+    });
+  });
+  $('seek').max=final();$('seek').value=pos;
+  $('seek').setAttribute('aria-valuetext',title+' '+tally);
+  $('seek').style.setProperty('--fraction',pos/final()*100+'%');
+  $('prev').disabled=pos===0;$('next').disabled=end;
+  t('position',end?'本轮结束':stop?'确认收尾':s.kind==='hold'?'录制停顿':turn&&!split?(s.group?'已完成 '+(s.group-1)+' / '+total+' 次':'准备开始'):'第 '+(idx+1)+' / '+n+' 步');
+  const text=playing?'暂停':end?'再演示一次':pos>0?'继续演示':'播放演示';
+  if($('playText').textContent!==text){
+    t('playText',text);
+    $('play').querySelector('path').setAttribute('d',playing?'M5 4h5v16H5ZM14 4h5v16h-5Z':end?'M3 4v7h7L7.3 8.3a6.4 6.4 0 1 1-.5 7.1l-2.5 1.3a9.2 9.2 0 1 0 1-10.5Z':'M6 5q0-2 2-1l12 7q2 1 0 2l-12 7q-2 1-2-1Z');
+  }
+  t('end',end?'回到开头':stop?'看本轮结果':idx===n-1?'到达终点':'看最后一步');
+  if(!turn){
+    t('headline','右移，停一下，再向左折返。'); t('explain','录制中的停顿单独占一格。提示「停一下」时等光圈消失，提示「蓝手在等你」时继续跟着箭头做。');
+  }else if(!grouped){
+    t('headline','七个方向段，逐段显示。'); t('explain','起势后，每一次换向都向前走一格。切换到「按往返」可以把同一段录制合并成三组。');
+  }else{
+    t('headline','向外再转回，算一次往返。'); t('explain','起势不计次数。每格分成两半，向外转亮半格，转回才打勾。最后一次会提前提醒你停下。');
+  }
+  draw();
+}
+
+// The room and hands move in the view. The instruction strip is a separate screen layer.
+function size(){
+  w=scene.clientWidth;h=scene.clientHeight;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  scale=Math.min((h*.60-(w<=680?161:130))/201,w/567,1.28);
+  draw();
+}
+function fill(c,x,y,width,height){ctx.fillStyle=c;ctx.fillRect(x,y,width,height)}
+function gradient(y,a,b,c){
+  const g=ctx.createLinearGradient(0,y,0,y+h);
+  g.addColorStop(0,a);g.addColorStop(.56,b);g.addColorStop(1,c);
+  return g;
+}
+function halo(x,y,r,c){
+  const light=ctx.createRadialGradient(x,y,0,x,y,r);
+  light.addColorStop(0,c);light.addColorStop(1,'transparent');
+  fill(light,x-r,y-r,2*r,2*r);
+}
+function room(){
+  fill(gradient(0,'#112a43','#3e607e','#1e3a54'),0,0,w,h);
+  ctx.save();
+  ctx.translate(w/2+headX,h*.55+headY);
+  const l=Math.max(h*2,w*1.3);
+  halo(-w*.23,-h*.13,l*.56,'#67bdde9c');
+  const horizon=-h*.065;
+  ctx.strokeStyle='#d0f1ff22';ctx.lineWidth=1;
+  const grid=Math.max(56,h/5);
+  for(let i=-12;i<=12;i++){
+    ctx.beginPath();ctx.moveTo(i*grid,-h);ctx.lineTo(i*grid,horizon);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-l,horizon-i*grid);ctx.lineTo(l,horizon-i*grid);ctx.stroke();
+  }
+  fill(gradient(horizon,'#193952','#071322','#0c1d31'),-l,horizon,2*l,h);
+  const floor=ctx.createLinearGradient(0,horizon,0,h*.5);
+  floor.addColorStop(0,'#77d2ff04');floor.addColorStop(.22,'#95dbff2b');floor.addColorStop(1,'#89c3eb29');
+  ctx.strokeStyle=floor;
+  ctx.beginPath();
+  for(let i=-24;i<=24;i++){
+    ctx.moveTo(i*grid*.15,horizon);ctx.lineTo(i*grid*2,h);
+  }
+  for(let u=.01;u<1;u*=1.43){ctx.moveTo(-l,horizon+h*u);ctx.lineTo(l,horizon+h*u)}
+  ctx.stroke();
+  halo(-w*.28,-h*.12,h*.58,'#8bdfff48');
+  halo(w*.29,-h*.17,h*.60,'#a2b3f840');
+  fill(gradient(-h*.7,'#06162c75','#081e3530','#06142b75'),-l,-h,2*l,2*h);
+  ctx.restore();
+  const shade=ctx.createRadialGradient(w*.5,h*.5,0,w*.5,h*.5,Math.hypot(w,h)*.54);
+  shade.addColorStop(.26,'#020f2000');shade.addColorStop(1,'#020a1a88');
+  fill(shade,0,0,w,h);
+}
+function arrow(x,y,dir,arc){
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+  const path=new Path2D();
+  if(arc){
+    path.moveTo(-70,-19);path.bezierCurveTo(-39,24,22,27,60,-10);
+    path.lineTo(51,-17);path.lineTo(83,-36);path.lineTo(79,1);path.lineTo(69,-5);
+    path.bezierCurveTo(28,41,-47,32,-74,-15);
+  }else{
+    path.moveTo(0,-3);path.lineTo(76,-5);path.lineTo(76,-15);path.lineTo(104,0);
+    path.lineTo(76,15);path.lineTo(76,5);path.lineTo(0,3);
+  }
+  path.closePath();
+  ctx.shadowColor='#42effe66';ctx.shadowBlur=11;
+  ctx.lineJoin='round';ctx.strokeStyle='#123b52';ctx.lineWidth=4;ctx.stroke(path);
+  const c=ctx.createLinearGradient(arc?-72:0,0,arc?78:95,0);
+  c.addColorStop(0,'#31cdec');c.addColorStop(.72,'#68f0fc');c.addColorStop(1,'#fff');
+  ctx.fillStyle=c;ctx.fill(path);ctx.restore();
+}
+function ring(x,y,r,u,end){
+  ctx.save();ctx.translate(x,y);ctx.scale(1,.61);
+  ctx.beginPath();ctx.arc(0,0,r,-Math.PI*.5,(2*clamp(u)-.5)*Math.PI);
+  ctx.lineWidth=end?6:8;ctx.lineCap='round';ctx.strokeStyle=end?'#8affdc':'#a4eeff';
+  ctx.shadowColor=end?'#45f1c2':'#71dcff';ctx.shadowBlur=12;
+  ctx.stroke();ctx.restore();
+}
+
+// Mirrored palm and joint chains in millimetres. Articulation is projected from 3D.
+const grip=[[0,0,0],[23,25,0],[41,44,4],[58,60,10],[72,71,14],
+  [8,22,0],[31,85,0],[33,110,32],[32,92,51],[31,70,46],
+  [3,22,0],[10,89,0],[10,112,37],[10,91,54],[10,66,44],
+  [-3,22,0],[-11,85,0],[-14,107,33],[-12,90,49],[-12,69,41],
+  [-8,22,0],[-31,79,0],[-44,110,3],[-54,130,5],[-62,148,8]];
+const point=grip.map((p,i)=>({7:[35,125,3],8:[38,150,5],9:[39,174,10],
+  22:[-35,97,27],23:[-33,81,42],24:[-33,64,35]})[i]||p);
+function hand(x,y,side,angle,pointing){
+  ctx.save();ctx.translate(x,y);ctx.scale(side*1.19,1.19);
+  const a=angle*rad, c=Math.cos(a), s=Math.sin(a);
+  function proj([x,y,z]){
+    const d=z*c-x*s, k=520/(520-d);
+    return [(x*c+z*s)*k,-(y-.12*d)*k,d];
+  }
+  const points=(pointing?point:grip).map(proj);
+  halo(0,-68,126,'#479aff35');
+  const bones=[];
+  function capsule(p,q,r,thumb=false){
+    const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);
+    const mat=ctx.createLinearGradient(0,-r,0,r);
+    mat.addColorStop(0,'#c4f5ff');mat.addColorStop(.23,'#7aceff');
+    mat.addColorStop(.62,thumb?'#4ba8ff':'#429fff');mat.addColorStop(1,'#1d6aba');
+    ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(Math.atan2(dy,dx));
+    ctx.beginPath();ctx.roundRect(-r,-r,l+2*r,2*r,r);
+    ctx.fillStyle=mat;ctx.fill();ctx.restore();
+  }
+  for(let f=0;f<5;f++){
+    const k=5*f+1;
+    for(let j=0;j<3;j++){
+      const p=points[k+j],q=points[k+j+1],r=([11.8,9.8,10.2,9.55,8.3][f]-j*.72);
+      bones.push({z:(p[2]+q[2])/2,paint:()=>capsule(p,q,r,!f)});
+    }
+  }
+  function palm(){
+    ctx.save();ctx.translate(0,-1);ctx.scale(.54+.46*Math.abs(c),1);
+    const mat=ctx.createLinearGradient(-48,-85,41,-18);
+    mat.addColorStop(0,'#88e2ff');mat.addColorStop(.35,'#449ffa');mat.addColorStop(.84,'#2679d9');mat.addColorStop(1,'#6bc5ff');
+    ctx.fillStyle=mat;ctx.beginPath();
+    ctx.moveTo(-25,1);ctx.bezierCurveTo(-29,-33,-45,-47,-40,-79);
+    ctx.quadraticCurveTo(-37,-94,0,-95);ctx.quadraticCurveTo(35,-98,40,-86);
+    ctx.bezierCurveTo(44,-60,41,-41,26,-20);ctx.lineTo(25,1);
+    ctx.quadraticCurveTo(0,11,-25,1);ctx.fill();
+    ctx.strokeStyle='#95dbff99';ctx.lineWidth=1.25;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,0,24,5,0,0,Math.PI*2);ctx.fillStyle='#347dc8';ctx.fill();
+    ctx.restore();
+  }
+  bones.push({z:1,paint:palm});
+  for(const b of bones.sort((a,b)=>a.z-b.z))b.paint();
+  ctx.restore();
+}
+function draw(){
+  if(!w)return;
+  const s=current(), u=pos-index(), stop=isStop(), done=isEnd(), confirmed=stop||done;
+  const look=$('anchor').value, mobile=w<=680;
+  const center=h*.66, passed=done&&$('result').value==='pass';
+  headX=-yaw*w*.72;headY=pitch*h*.52;
+  room();
+  if(scene.dataset.anchor!==look)scene.dataset.anchor=look;
+  hud.style.left=(w*.5+(look==='world'?headX:0))+'px';
+  const margin=mobile?51:h*.04;
+  hud.style.top=(look==='bottom'?h-hud.offsetHeight-8:look==='world'?margin+headY:margin)+'px';
+  const v=lerp(s.a,s.b,smooth(confirmed?1:u)), showArrow=!confirmed&&s.kind!=='hold';
+  ctx.save();ctx.translate(w/2+headX,center+headY);const k=scale*(turn?1:.87);
+  ctx.scale(k,k);
+  for(const side of turn?[-1,1]:[1]){
+    const x=turn?side*137:v*119,y=0;
+    if(!done){
+      hand(x,y,side,turn?v:-25,!turn);
+      if(showArrow) {
+        if(turn) arrow(x,y+39,side*Math.sign(s.b-s.a),true);
+        else arrow(x+Math.sign(s.b-s.a)*77,y-40,Math.sign(s.b-s.a),false);
+      }
+    }
+    if(s.kind==='hold')ring(x,y,55,1-u,false);
+    if(stop)ring(x,y,55,Math.max(.02,1-u),false);
+    if(done){
+      ring(x,y-54,49,1,passed);
+      if(!passed)continue;
+      ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#b3ffe9';
+      ctx.beginPath();ctx.moveTo(x-16,y-55);ctx.lineTo(x-4,y-44);ctx.lineTo(x+17,y-65);ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function chime(end=false){
+  if(!audio||!sound)return;
+  const time=audio.currentTime;
+  (end?[740,988]:[620]).forEach((f,i)=>{
+    const osc=audio.createOscillator(),gain=audio.createGain(),t=time+i*.13;
+    osc.frequency.value=f;
+    gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.04,t+.014);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.3);
+    osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+.31);
+  });
+}
+let timer;
+function pause(){playing=false;cancelAnimationFrame(timer)}
+function tick(now){
+  const dt=Math.min((now-(lastTime??now))/1000,.08);
+  lastTime=now;
+  const prev=index(), duration=isStop() ? .95 : current().duration;
+  pos=Math.min(final(),pos+dt/duration);
+  if(prev!==index()&&(isEnd()||(!isStop()&&(!turn||current().half===0)))) chime(isEnd());
+  if(isEnd())pause();
+  display();
+  if(playing)timer=requestAnimationFrame(tick);
+}
+function toggle(){
+  if(playing){pause();display();return}
+  if(isEnd())pos=0;
+  playing=true;lastTime=null;timer=requestAnimationFrame(tick);display();
+}
+function seek(to){
+  pause();pos=clamp(to,0,final());display();
+}
+function select(isTurn){
+  turn=isTurn;pressed('turn',turn);pressed('move',!turn);
+  $('group').closest('.pref').hidden=!turn;
+  makeRail();seek(0);
+}
+function layout(group){
+  grouped=group;pressed('group',group);pressed('split',!group);
+  makeRail();display();
+}
+$('turn').onclick=()=>select(true);$('move').onclick=()=>select(false);
+$('group').onclick=()=>layout(true);$('split').onclick=()=>layout(false);
+$('play').onclick=toggle;
+$('seek').oninput=e=>seek(+e.target.value);
+$('prev').onclick=()=>seek(Math.ceil(pos)-1);
+$('next').onclick=()=>seek(index()+1);
+$('end').onclick=()=>seek(isEnd()?0:index()>=stages().length-1?index()+1:stages().length-1);
+$('result').onchange=display;$('anchor').onchange=draw;
+$('sound').onclick=()=>{
+  sound=!sound;
+  if(sound){
+    try{audio??=new AudioContext();audio.resume();chime()}catch{sound=false;$('sound').disabled=true}
+  }
+  pressed('sound',sound);
+  $('sound').title=(sound?'关闭':'开启')+'提示音';
+  $('waves').setAttribute('d',sound?'M16 9q3 3 0 6m3-9q6 6 0 12':'M16 10l5 5m0-5-5 5');
+};
+function look(x,y){
+  yaw=clamp(x,-.52,.52);pitch=clamp(y,-.62,.35);
+  $('look').querySelector('span').textContent=Math.abs(yaw)+Math.abs(pitch)>.01?'视角回正':'模拟低头';
+  draw();
+}
+$('look').onclick=()=>Math.abs(yaw)+Math.abs(pitch)>.01?look(0,0):look(0,-.11);
+scene.onpointerdown=e=>{
+  if(e.target.closest('button')||!e.isPrimary||e.button!==0)return;
+  drag={x:e.clientX,y:e.clientY,yaw,pitch};scene.setPointerCapture(e.pointerId);
+};
+scene.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return;
+  look(drag.yaw-(e.clientX-drag.x)/(.72*w),drag.pitch+(e.clientY-drag.y)/(.52*h));
+};
+scene.onlostpointercapture=()=>{drag=null};
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select'))return;
+  if(e.code==='Space'&&!e.target.matches('button'))toggle();
+  else if(e.key==='ArrowRight')$('next').click();
+  else if(e.key==='ArrowLeft')$('prev').click();
+  else if(e.key==='Escape')look(0,0);
+  else return;
+  e.preventDefault();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();display()}});
+new ResizeObserver(size).observe(scene);
+select(true);size();
+</script>
+</body>
+</html>

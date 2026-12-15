@@ -168,6 +168,12 @@ export function ClientStateSharing() {                                          
       });                                                                        //                                 //
       if (! clientData[clientID])                                                //                                 //
          clientData[clientID] = {};                                              //                                 //
+      // Practice reads the joint matrices directly. Relay peers without broadcasting local poses or pinches.
+      if (window.isHandsPractice()) {
+         eventQueue = [];
+         if (isMasterClient()) server.broadcastGlobal('clientData');
+         return;
+      }
       while (eventQueue.length > 0) {
          for (let n = 0 ; n < eventQueue.length ; n += 2) {
             let type = eventQueue[n];
