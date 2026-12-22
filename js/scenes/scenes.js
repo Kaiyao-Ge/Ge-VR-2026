@@ -31,7 +31,7 @@ export default () => {
             { name: "textEdit2"  , path: "./textEdit2.js"  , public: true },
             { name: "walls"      , path: "./walls.js"      , public: true },
             { name: "handtest"   , path: "./handtest.js"   , public: true },
-            { name: "hands"      , path: "./hands.js"      , public: true },
+            { name: "wind"       , path: "./windlab.js"    , public: true },
       ]
    };
 }

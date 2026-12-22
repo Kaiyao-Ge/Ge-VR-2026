@@ -15,6 +15,7 @@ import { dataSendToUnity } from "./data/dataToUnity.js";
 
 // head tracking for spatial audio
 import {
+    audioContext as sceneAudio,
     loadAudioSources,
     updateAudioSources,
     updateAudioNodes,
@@ -287,7 +288,7 @@ function initWebcam() {
 
 let recognition = null;
 function initWebSpeech() {
-    if (window.onlyScene === 'hands') return;
+    if (window.onlyScene && window.isHandsPractice()) return;
     // if (! isSpeechRecognitionEnabled)
     //    return;
 
@@ -330,11 +331,12 @@ function initWebSpeech() {
 
 
 export function initXR() {
+    const action = window.onlyScene === 'windlab' ? 'wind lab' : 'practice';
     xrButton = new WebXRButton({
-        ...window.onlyScene === 'hands' && {
-            textEnterXRTitle: window.handsDiagnostics ? 'Start practice · Send logs' : 'Start practice',
+        ...window.onlyScene && window.isHandsPractice() && {
+            textEnterXRTitle: 'Start ' + action + (window.handsDiagnostics ? ' · Send logs' : ''),
             textXRNotFoundTitle: 'Use a headset',
-            textExitXRTitle: 'Exit practice',
+            textExitXRTitle: 'Exit ' + action,
             textRequestFailed: 'Could not start · Try again',
             color: '#cdecff', background: '#122337', corners: 'round', disabledOpacity: 1,
         },
@@ -349,7 +351,7 @@ export function initXR() {
             xrButton.enabled = supported;
             window.vr = supported;
             window.avatars[window.playerid].vr = window.vr;
-            if (window.onlyScene !== 'hands') handTrackerInit();
+            if (!window.onlyScene || !window.isHandsPractice()) handTrackerInit();
             global.setIsImmersive(supported);
             initWebSpeech();
             navigator.xr.requestSession("inline").then(onSessionStarted);
@@ -363,7 +365,7 @@ export function initXR() {
 
 
     } else {
-        if (window.onlyScene !== 'hands') handTrackerInit();
+        if (!window.onlyScene || !window.isHandsPractice()) handTrackerInit();
         initWebSpeech();
         console.warn("navigator.xr unavailable");
     }
@@ -585,6 +587,10 @@ function fixEmulatorOffsetSpaces(refSpace) {
 }
 
 function onRequestSession() {
+    // The Start click can arrive before Wind's first draw. Use the gesture
+    // for audio and XR together, before either request yields.
+    if (window.onlyScene === 'windlab' || window.currentName === 'wind')
+        sceneAudio.resume().catch(error => console.warn('Wind audio', error));
     // With the emulator, end the inline session first, then request again.
     // A new inline session starts when XR ends (see onSessionEnded).
     if (emulatorView && emulatorView.style.display == "none") {
@@ -647,7 +653,7 @@ async function onSessionStarted(session) {
     initGL();
     initHands();
     //initAudioVolume();
-    if (window.onlyScene !== 'hands') initWebcam();
+    if (!window.onlyScene || !window.isHandsPractice()) initWebcam();
     await scenesSetup();
     // scene.inputRenderer.useProfileControllerMeshes(session);
 

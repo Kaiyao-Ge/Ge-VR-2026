@@ -11,25 +11,33 @@ const handOK = p => p === null || (Array.isArray(p) && p.length === 75 &&
    p.every(x => Number.isInteger(x) && Math.abs(x) < 2500));
 const framesOK = f => Array.isArray(f) && f.length >= 10 && f.length <= 120 &&
    f.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(handOK) && pair.some(Boolean));
+const vector = p => Array.isArray(p) && p.length===3 && p.every(Number.isFinite);
+const rawHand = h => h===null || (Array.isArray(h?.joints) && h.joints.length===25 && h.joints.every(vector));
+const rawRow = r => Number.isFinite(r?.t) && typeof r.phase==='string' &&
+   (r.head===null || vector(r.head?.o) && vector(r.head?.d)) && rawHand(r.hands?.left) && rawHand(r.hands?.right);
 
 module.exports = (app, root = 'runs/hands', logDir = path.join(os.homedir(),'.local','state','vr-hands')) => {
-   app.post('/api/hands-log', async (req,res) => {
-      const {session,seq,rows}=req.body || {};
+   const saveLog = raw => async (req,res) => {
+      const {session,seq,rows,frames}=req.body || {};
       if (typeof session!=='string' || !/^\d{1,10}-\d{1,10}$/.test(session) ||
-          !Number.isSafeInteger(seq) || seq< -1 || !Array.isArray(rows) || rows.length>20 ||
-          (seq===-1)!==(rows.length===0) || !rows.every(r=>Number.isFinite(r?.ms) && typeof r.phase==='string'))
+          !Number.isSafeInteger(seq) || seq< -1 || !Array.isArray(rows) || rows.length>(raw?12:20) ||
+          (seq===-1)!==(rows.length===0) || (raw && frames!==undefined && (seq<0 || !framesOK(frames))) ||
+          !rows.every(raw?rawRow:r=>Number.isFinite(r?.ms) && typeof r.phase==='string'))
          return res.status(400).end();
       try {
-         const line='hands '+JSON.stringify({session,seq,rows})+'\n';
-         if (Buffer.byteLength(line)>60000) return res.status(400).end();
-         await fs.mkdir(logDir,{recursive:true,mode:0o700});
-         await fs.appendFile(path.join(logDir,'practice.log'),line,{mode:0o600});
+         const line=(raw?JSON.stringify({session,seq,rows,frames}):'hands '+JSON.stringify({session,seq,rows}))+'\n';
+         if (Buffer.byteLength(line)>(raw?180000:60000)) return res.status(400).end();
+         const dir=raw?path.join(logDir,'raw'):logDir;
+         await fs.mkdir(dir,{recursive:true,mode:0o700});
+         if (!raw || seq>=0) await fs.appendFile(path.join(dir,raw?session+'.ndjson':'practice.log'),line,{mode:0o600});
          res.json({session,seq});
       } catch (err) {
          console.error('无法保存练习日志',err.code);
          res.status(500).end();
       }
-   });
+   };
+   app.post('/api/hands-log',saveLog(false));
+   app.post('/api/hands-raw',saveLog(true));
 
    const route = fn => async (req,res) => {
       res.setHeader('Cache-Control','no-store');

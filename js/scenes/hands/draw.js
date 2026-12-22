@@ -1,5 +1,6 @@
 import { add, clamp, cross, distance, dot, mix, norm, scale, subtract } from '../../render/core/cg.js';
 import { HANDS } from '../handtest/judge.js';
+import { handAxes, palmSections, fingerWidths, taper } from './shape.js';
 import { canvasQuad } from '../rails/canvasQuad.js';
 import { releaseTextures } from '../rails/textures.js';
 
@@ -10,7 +11,7 @@ const plus = (p,n,r) => [p[0]+n[0]*r,p[1]+n[1]*r,p[2]+n[2]*r];
 
 // One deforming triangle mesh per hand, including rounded fingertips, a tapered palm and
 // a closed cuff. Each row is an ellipse perpendicular to the skeleton at that joint.
-export function skin(clay,root,key) {
+export function skin(clay,root,key,baseColor=blue) {
    const segments = 12, stride = 16;
    const mesh = new Float32Array(50*segments*6*stride);
    const rows = new Float32Array(2*segments*stride);
@@ -42,9 +43,8 @@ export function skin(clay,root,key) {
       node.ignore=!P || alpha<.01;
       if(node.ignore)return 0;
       n=0; prev=-1;
-      const w=P[0], width=distance(P[6],P[21]), forward=unit(subtract(P[11],w));
-      const across=unit(subtract(P[6],P[21])), normal=unit(cross(forward,across));
-      const tint=i=>mix(blue,warm,hint && (hint.measure==='finger'?hint.finger===i:i===-1) ? flash:0);
+      const {w,width,forward,across,normal,top}=handAxes(P);
+      const tint=i=>mix(baseColor,warm,hint && (hint.measure==='finger'?hint.finger===i:i===-1) ? flash:0);
       if(ring!==undefined || hold!==undefined){
          rgb=glow;
          const pause=hold!==undefined;
@@ -58,17 +58,7 @@ export function skin(clay,root,key) {
          }
       } else {
          rgb=tint(-1);
-         const top=mix(P[6],P[21],.5);
-         const palm=(t,x,y,cap=0)=>row(mix(w,top,t),forward,across,width*x,width*y,cap);
-         palm(-.016,.003,.003,-10);
-         palm(-.012,.39,.205,-1);
-         palm(.02,.46,.25);
-         palm(.29,.55,.31);
-         palm(.64,.685,.30);
-         palm(.88,.69,.255);
-         palm(.99,.65,.207,.5);
-         palm(1.045,.49,.115,1);
-         palm(1.055,.005,.005,10);
+         for(const [t,x,y,cap] of palmSections)row(mix(w,top,t),forward,across,width*x,width*y,cap);
          for(let finger=0;finger<5;finger++){
             prev=-1; rgb=tint(finger);
             const base=5*finger+1;
@@ -76,7 +66,7 @@ export function skin(clay,root,key) {
             // The thumb starts at the thenar eminence, inside the palm.
             if(!finger) joints.unshift(mix(w,P[6],.4));
             else joints.unshift(mix(P[base],w,.15));
-            const thick=width*[.208,.169,.177,.16,.147][finger];
+            const thick=width*fingerWidths[finger];
             let axis=finger?normal:across, t;
             for(let j=0; j<joints.length; j++){
                const p=joints[j];
@@ -84,12 +74,12 @@ export function skin(clay,root,key) {
                if(norm(cross(t,axis))<.08)axis=Math.abs(t[0])<.8?[1,0,0]:[0,1,0];
                axis=unit(cross(cross(t,axis),t));
                if(j===4){
-                  const r=thick*.75;
+                  const r=thick*taper[j];
                   row(plus(p,t,-r*.75),t,axis,r);
                   row(plus(p,t,-r*.22),t,axis,r*.84,r*.84,.55);
                   row(plus(p,t,r*.13),t,axis,r*.48,r*.48,1.5);
                   row(plus(p,t,r*.22),t,axis,r*.01,r*.01,8);
-               }else row(p,t,axis,thick*[.8,1,.94,.84][j]);
+               }else row(p,t,axis,thick*taper[j]);
             }
          }
       }

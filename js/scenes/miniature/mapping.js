@@ -32,14 +32,15 @@ export const flight = (eye, mini, theta, t) => {
 };
 
 export class Mapping {
-   constructor() {
+   constructor(scale=SCALE) {
+      this.scale = scale;
       this.body = { p: [0, 0, 0], yaw: 0 };
       this.stand = { p: [0, 0, 0], yaw: 0 };
       this.update();
    }
    update() {
       const B = frame(this.body.p, this.body.yaw), S = frame(this.stand.p, this.stand.yaw);
-      this.toMini = cg.mMultiply(S, cg.mMultiply(cg.mScale(SCALE), cg.mInverse(B)));
+      this.toMini = cg.mMultiply(S, cg.mMultiply(cg.mScale(this.scale), cg.mInverse(B)));
       this.toWorld = cg.mInverse(this.toMini);
       return this;
    }

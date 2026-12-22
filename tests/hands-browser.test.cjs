@@ -55,8 +55,14 @@ const express = require('../server/node_modules/express');
          await page.goto(name==='device'?new URL('/?hands=log',url).href:url+(name==='teacher'?'':'&hands=1'));
          await page.waitForFunction(()=>window.clientID!==undefined && document.querySelector('.webvr-ui-button'));
          if (name==='teacher') {
-            assert(await page.getByRole('button',{name:'hands',exact:true}).count(),'hands scene missing');
-            await page.getByRole('button',{name:'hands',exact:true}).click();
+            const wind=page.getByRole('button',{name:'wind',exact:true});
+            await wind.waitFor();
+            assert.equal(await page.getByRole('button',{name:/^(hands|windlab)$/}).count(),0);
+            await wind.click();
+            await page.waitForFunction(()=>window.windDebug?.state().body && window.isHandsPractice());
+            await page.getByRole('button',{name:'simple',exact:true}).click();
+            await page.waitForFunction(()=>!window.windDebug && !window.isHandsPractice());
+            await page.goto(url+'&hands=1');
          } else {
             assert.equal(await page.locator('html').getAttribute('lang'),'en');
             assert.equal(await page.title(),name==='device'?'Hands That Wait for You · Diagnostics':'Hands That Wait for You');
@@ -478,12 +484,11 @@ const express = require('../server/node_modules/express');
       assert.equal(uploads.length,1);
       for(const c of [a,b]){
          assert.equal((await c.state()).errors,0);
-         if(c===a)await c.page.getByText('simple',{exact:true}).click();
-         else await c.page.evaluate(()=>window.chooseFlag('hands'));
+         await c.page.evaluate(()=>window.chooseFlag('hands'));
          await c.page.waitForFunction(()=>!window.handsDebug);
          assert.equal(await c.page.evaluate(()=>Object.keys(clay.formMesh()).filter(k=>k.startsWith('waitingHand')).length),0);
       }
-      await a.page.getByRole('button',{name:'hands',exact:true}).click();
+      await a.page.evaluate(()=>window.chooseFlag('hands'));
       await a.page.waitForFunction(()=>window.handsDebug?.state().phase==='welcome');
       assert.equal((await a.state()).errors,0);
       assert.equal(logs.length,0,'normal practice does not send diagnostics');

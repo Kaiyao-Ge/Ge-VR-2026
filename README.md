@@ -2,13 +2,13 @@
 
 Coursework for CSCI-GA.3033-097 Virtual Reality, Fall 2026, based on the [class repository](https://github.com/futurerealitylab/VR-2026-Fall).
 
-## Final Project · Hands That Wait for You
+## Final Project · Wind
 
-头显打开课程服务的 `/?hands=1`，点 **Start practice**。掌心向上，等蓝手[搭上你的手指](doc/hands-arrival.webp)，握拳进入动作架。捏住小手向胸前拉，第一次学同学分享的动作时，先看一遍完整示范。
+在课程菜单选择 **wind**，或用 Quest 打开 `/?wind=1`，点 **Start wind lab**。放下手柄，竖起手掌朝湖心的风车挥一下。风车转起时，蒲公英种子会从叶尖飞出。
 
-跟练时看[视野上方的时间轴](doc/hands-timeline.png)。转出去亮半格，转回来才算一次。沿直箭头移动，顺着弧形箭头转腕。出现缩短的光圈时等它消失，看到「Hold still」时停稳，听到结束提示就可以放下手。
+用食指在亮起的 **Keep** 上停留约三分之一秒，留下一只循环扇风的手。捏住彩色腕环可以移动或转动这段动作。选 **Shore** 到岸边看草浪，或选 **Board** 登船，在自己吹起的风里航行。
 
-在空处连捏两次录制，回放时右手连捏两次存本机，左手连捏两次分享。详见[双头显练习和测试说明](doc/hands.md)。排查问题时，点「Enable diagnostics」或打开 `/?hands=log`，看到[Logs connected](doc/hands.md#练习日志)后再进入练习。
+详见 [Wind 操作与测试说明](doc/windlab.md)。早期的 [Hands 练习](doc/hands.md) 仍可通过 `/?hands=1` 打开。
 
 ## HW4: Spellcode — Root Access
 

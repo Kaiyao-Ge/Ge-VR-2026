@@ -34,13 +34,15 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <script>
     {
       const params = new URLSearchParams(location.search);
+      const wind = ['1', 'raw'].includes(params.get('wind'));
       const hands = params.get('hands');
-      window.handsDiagnostics = hands === 'log' || params.get('handsLog') === '1';
-      if (hands === '1' || hands === 'log') {
-        window.onlyScene = 'hands';
+      window.handsRaw = params.get('wind') === 'raw';
+      window.handsDiagnostics = window.handsRaw || !wind && (hands === 'log' || params.get('handsLog') === '1');
+      if (wind || hands === '1' || hands === 'log') {
+        window.onlyScene = wind ? 'windlab' : 'hands';
         document.documentElement.lang = 'en';
         document.documentElement.classList.add('hands-only');
-        document.title = window.handsDiagnostics ? 'Hands That Wait for You · Diagnostics' : 'Hands That Wait for You';
+        document.title = (wind ? 'Wind lab' : 'Hands That Wait for You') + (window.handsDiagnostics ? ' · Diagnostics' : '');
       }
     }
   </script>
@@ -98,7 +100,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
   <script type="module">
     // The headset practice uses native WebXR hands and Web Audio, even on a LAN without internet.
-    const practice = window.onlyScene === 'hands';
+    const wind = window.onlyScene === 'windlab';
+    const practice = wind || window.onlyScene === 'hands';
     if (practice && !window.isSecureContext) {
       const note = document.createElement('p');
       note.id = 'hands-address';
@@ -107,6 +110,12 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     } else if (practice) {
       const options = document.createElement('div');
       options.id = 'hands-options';
+      if (window.handsRaw) {
+        const warning = document.createElement('strong');
+        warning.style.cssText = 'white-space:normal;line-height:1.4;padding-top:8px;flex-basis:100%';
+        warning.textContent = 'Raw recording on. Entering VR sends head pose, hand joints and wind interactions to this server. Continue only with consent.';
+        options.append(warning);
+      }
       if (window.handsDiagnostics) {
         const status = document.createElement('span');
         status.id = 'hands-status';
@@ -116,10 +125,10 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
       const toggle = document.createElement('a');
       const entry = new URL(location.href);
-      entry.searchParams.set('hands', window.handsDiagnostics ? '1' : 'log');
+      entry.searchParams.set(wind ? 'wind' : 'hands', window.handsDiagnostics ? '1' : wind ? 'raw' : 'log');
       entry.searchParams.delete('handsLog');
       toggle.href = entry.href;
-      toggle.textContent = window.handsDiagnostics ? 'Disable diagnostics' : 'Enable diagnostics';
+      toggle.textContent = window.handsDiagnostics ? 'Disable diagnostics' : wind ? 'Enable raw diagnostics' : 'Enable diagnostics';
       options.append(toggle);
       document.getElementById('header').append(options);
     } else {
