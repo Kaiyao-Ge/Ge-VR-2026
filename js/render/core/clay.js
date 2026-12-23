@@ -700,7 +700,10 @@ let drawMesh = (mesh, materialId, textureSrc, txtr, bumpTextureSrc, bumptxtr, du
       for (let flag in flags)
          setUniform('1i', flag, 1);
 
-   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+   // In passthrough the framebuffer's alpha is how opaque the virtual image is.
+   // Blend alpha with the over operator (src + dst*(1-src)), not src*src + dst*(1-src),
+   // so a translucent surface over opaque content (water over the lake bed) stays opaque.
+   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
 
    if (_canvas_txtr[txtr] && _canvas_txtr[txtr].counter-- > 0) {
