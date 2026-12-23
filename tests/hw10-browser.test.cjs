@@ -18,7 +18,7 @@ const FIGURES = [['f1', 'attention', 'top'], ['f9', 'glasses', 'glasses'], ['f2'
 const COPY = {
    title: "AI attends where you don't",
    subtitle: 'Where you look, you need no help. The AI attends to the rest.',
-   underFigure: 'Only about 2 degrees of your view is sharp (Strasburger et al., 2011). In the gorilla study, half of viewers missed a person in a gorilla suit (Simons & Chabris, 1999).',
+   underFigure: 'Only about 2 degrees of your view is sharp (Strasburger et al., 2011).',
    story: ['The scenario', 'One afternoon, I plan our VR final project with four classmates. They are Siva, Ben, James and Kaifang. The project is a game called Lighthouse. We all wear the glasses. I assume light glasses, good eye tracking and an AI that reads a scene.'],
    glasses: ['The glasses are only senses and a display.', 'A pocket device runs small models. The cloud runs the large model.',
       'Ideas from The Way Things Work: lenses, echo ranging, infrared.'],
@@ -1224,7 +1224,7 @@ if (require.main === module) (async () => {
 
       await check('#notes lists the sources', async () => {
          const text = await page.evaluate(() => document.getElementById('notes').textContent);
-         for (const s of ['Simons', 'Chabris', '1999', 'Strasburger', '2011', 'The Way Things Work', '1967', 'archive.org/details/waythingswork0000vari_j3y5'])
+         for (const s of ['Strasburger', '2011', 'The Way Things Work', '1967', 'archive.org/details/waythingswork0000vari_j3y5'])
             assert.ok(text.includes(s), '#notes lacks ' + s);
       });
 
