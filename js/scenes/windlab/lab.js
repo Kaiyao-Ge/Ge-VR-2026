@@ -121,6 +121,11 @@ function palm(id,pose,t,s) {
 
 const placed=(l,pose)=>l.placement?pose.map(p=>mTransform(l.placement,p)):pose;
 
+// Keep the approach with the lift. A replay picks an object up only by
+// crossing its base from below, as the live palm did.
+const approach=(path,t)=>(path||[]).filter(f=>t-f.t<.35).map(({t,pose})=>({t,pose}));
+const mine=o=>o.held && !o.held.loop;
+
 // Look backwards from the current palm for a single turn. Signed polygon
 // area rejects a straight stroke followed by its return. The centroid and
 // equivalent radius locate the air being stirred, even on an elliptical path.
@@ -209,12 +214,14 @@ export function createLab() {
          placeMenu();
       }
       if(id==='keep') {
-         const {side,frames,orbit,aboard=false}=recent,start=frames[0].t,end=frames.at(-1).t;
+         const {side,frames,orbit,aboard=false,carry:lifting=false}=recent,start=frames[0].t,end=frames.at(-1).t;
          v.selected=v.loops.length;
-         v.loops.push({side,aboard,orbit,lift:orbit ? 0 : aboard ? .006 : undefined,returnTime:orbit ? .06 : undefined,
+         // A carrying hand returns underneath, without arcing up through what it lifted.
+         v.loops.push({side,aboard,orbit,carry:lifting,lift:orbit || lifting ? 0 : aboard ? .006 : undefined,
+            returnTime:orbit ? .06 : undefined,
             frames:frames.map(f=>({t:f.t-start,pose:f.pose})),
             duration:end-start,time:0,rate:1,paused:false});
-         v.kept={side,start,end,aboard,orbit:!!orbit,flick:!!recent.flick};
+         v.kept={side,start,end,aboard,orbit:!!orbit,flick:!!recent.flick,carry:lifting};
          v.event='loop';recent=null;
       }
       if(id==='reset') {
@@ -225,6 +232,12 @@ export function createLab() {
       if(id.startsWith('select'))v.selected=+id.at(-1);
       if(id.startsWith('remove')) {
          const i=v.selected;
+         // The removed hand lets go. Later hands keep what they hold under their new numbers.
+         for(const o of [v.boat,v.scout])if(o.held?.loop) {
+            const k=+o.held.side.slice(4);
+            if(k===i)o.held=null;
+            else if(k>i)o.held.side='loop'+(k-1);
+         }
          v.loops.splice(i,1);
          v.ghosts.splice(i,1);
          if(v.edit?.index===i)v.edit=null;
@@ -247,11 +260,24 @@ export function createLab() {
       if(v.edit?.side===id)v.edit=null;
       if(v.control?.side===id)v.control=null;
    }
+   // Recorded hands lift and carry by the live rules. Only a playing take
+   // picks up. A paused or moved hand keeps what it holds; the silent
+   // return lets go.
+   function hold(id,l,g,old,editing) {
+      const item=carrying(v,id);
+      if(!item && (editing || !g.active))return;
+      if(item && !editing && !g.active && !g.paused) { item.held=null;return; }
+      const pose=g.pose;
+      carry(v,id,pose,g.active?old:null,mix(pose[4],pose[9],.5),distance(pose[4],pose[9])<PINCH_ON+.005,l.side);
+   }
    // Keep a short lead-in from the velocity filter. Outside the bank a
    // retreating hand cannot blow across the water, so ignore that return.
    function remember(s,p,movingTip) {
       const f=s.trace.at(-1);
       const o=p.orbit;
+      // Pulling the hand away after setting something down brushes the hull
+      // or fans the air. Do not let that replace the carry just recorded.
+      const settling=recent?.carry && f.t-recent.frames.at(-1).t<.8;
       if(o && o.score>.62 && o.gap<Math.min(.045,.5*o.r)) {
          if(!recent?.orbit || f.t-recent.frames.at(-1).t>.8 || o.score>recent.orbit.score)
             recent={side:p.id,orbit:o,frames:s.path.slice(o.i)};
@@ -262,7 +288,7 @@ export function createLab() {
       // a short lead-in and follow-through, never an instruction to hit.
       if(recent?.flick && recent.side===p.id && recent.frames.at(-1)===s.path.at(-2)
          && f.t-recent.flick<.10)recent.frames.push(f);
-      if(movingTip && !recent?.orbit && (!recent?.flick || f.t-recent.flick>.15)) {
+      if(movingTip && !recent?.orbit && !settling && (!recent?.flick || f.t-recent.flick>.15)) {
          const frames=s.path.filter(a=>f.t-a.t<.18),a=frames[0];
          if(frames.length>=3 && distance(a.pose[0],f.pose[0])<.04 &&
             [4,9,14,19,24].some(i=>distance(a.pose[i],f.pose[i])>.012))
@@ -286,6 +312,7 @@ export function createLab() {
       // Preserve a complete turn through the short reach up to Keep. A
       // deliberate new sweep can still replace it before it expires.
       if(best>=.05 && (!recent?.flick || a.t>recent.flick+.5) &&
+         (!recent?.carry || a.t>recent.frames.at(-1).t+.5) &&
          (!recent?.orbit || best>=.09 && b.t-a.t>=.18 && a.t-recent.frames.at(-1).t>.5))
          recent={side:p.id,frames:s.sweep.slice(0,s.end+1)};
       s.sweep=null;
@@ -410,11 +437,21 @@ export function createLab() {
             if(v.edit) { v.event='edit';v.selected=v.edit.index; }
          }
          if(v.edit?.side===side || carry(v,side,pose,old,point,pinch)) {
+            const path=s.path;
             s.trace.length=0;s.sweep=s.path=s.orbit=null;
             if(v.edit?.side===side)moveLoop(v.loops[v.edit.index],v.edit,point,pose);
             else {
-               if(!held)v.event='grab';
+               // Record the whole carry, from the approach to letting go, as a take for Keep.
+               if(!held) { v.event='grab';s.take=approach(path,t); }
+               s.take?.push({t,pose});
+               if(s.take && t-s.take[0].t>12)s.take=null;
                if(carrying(v,side))support(side,s,pose,old);
+               else {
+                  const frames=s.take;
+                  s.take=null;
+                  if(frames?.length>=3 && frames.at(-1).t-frames[0].t>=.25 &&
+                     v.hover?.id!=='keep' && v.loops.length<maxLoops)recent={side,frames,carry:true};
+               }
             }
             continue;
          }
@@ -435,11 +472,12 @@ export function createLab() {
          g.pose=placed(l,g.pose);
          if(editing)g.active=false;
          v.ghosts.push(g);
+         const id='loop'+i;
+         if(!l.aboard)hold(id,l,g,l.time<before?null:l.motion,editing);
          if(!g.active || l.time<before)l.motion=null;
          g.aboard=l.aboard;
          if(!dt || editing || g.paused)l.glow=0;
          if(editing)continue;
-         const id='loop'+i;
          if(l.aboard) {
             strokeIntervals(l,before,(j,overlap,span)=>
                paddle(l.frames[j].pose,l.frames[j-1].pose,boatFrame,v.water,span,stroke,overlap/span));
@@ -502,7 +540,7 @@ export function createLab() {
       v.seedHits=v.cloud.advance(dt,v.mill,v.wind,parts);
       v.buttons=buttons(v);
       v.hint=v.mode==='shore'?
-         v.scout.held?'Look down  ·  Table to take over':
+         mine(v.scout)?'Look down  ·  Table to take over':
          v.boat.held?'Board to ride the lifted boat':'Brush the grass or touch the water':
          v.mode==='boat'?!sailing?'Return to Table to move the boat':
          v.control?.id==='helm'?'Move sideways to steer':
@@ -511,12 +549,13 @@ export function createLab() {
          v.wet.length?'Pull back, then lift out of the water':
          v.loops.length>=maxLoops?'All four hands in use  ·  Del on Table':'Paddle beside the boat  ·  Red steers':
          v.edit?'Move or turn your wrist  ·  Release to place':
-         v.scout.held?'Shore to look down  ·  Lower to place':
-         v.grab?'Board to ride  ·  Lower to place':
+         mine(v.scout)?'Shore to look down  ·  Lower to place':
+         mine(v.boat)?'Board to ride  ·  Lower to place':
          v.hover?.id?.startsWith('remove')?'Hold to delete hand '+(+v.hover.id.at(-1)+1):
          v.hover?.id?.startsWith('speed')?'Change speed of hand '+(v.selected+1):
          v.ready && recent.orbit?'Circle ready  ·  Hold Keep to loop it':
          v.ready && recent.flick?'Flick ready  ·  Hold Keep to loop it':
+         v.ready && recent.carry?'Carry ready  ·  Hold Keep to loop it':
          v.ready?'Hold Keep to loop your '+recent.side+' hand':
          v.loops[v.selected]?.aboard?'Select a number  ·  Rowing hands follow the boat':
          v.loops[v.selected]?.paused?'Block wind or boats  ·  Pinch a wrist to move':

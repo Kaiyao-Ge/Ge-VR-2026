@@ -621,6 +621,57 @@ async function run() {
    press('reset');
    assert(distance([v.scout.x,v.scout.y,v.scout.z],landing)<1e-7);
 
+   // A kept lift replays by the live rules: on every pass it raises the scout
+   // from below, lowers it and lets go, with no live hand in view.
+   fresh();
+   const beneath=y=>scoop('right',0,y,landing[2]);
+   for(let i=0;i<=22;i++)feed(beneath(-.05+.008*i));
+   assert(v.scout.held?.side==='right' && !v.ready);
+   for(let i=1;i<=22;i++)feed(beneath(.126-.008*i));
+   assert(!v.scout.held && v.scout.y===landing[1]);
+   assert(v.ready && v.hint.startsWith('Carry ready'),'putting the scout down did not offer Keep');
+   // Pulling the palm away past the docked boat must not replace the carry with a flick or a sweep.
+   for(let i=1;i<=30;i++)feed(scoop('right',.009*i,.03,landing[2]));
+   assert(v.hint.startsWith('Carry ready'),'pulling the hand away replaced the carry: '+v.hint);
+   press('keep');
+   const elevator=v.loops[0];
+   assert(elevator.carry && elevator.lift===0 && elevator.duration>.6);
+   let lifts=0,top=0,landed=0,was=false;
+   for(let i=0;i<Math.ceil(3.4*hz);i++) {
+      feed();
+      const now=v.scout.held?.side==='loop0';
+      if(now && !was)lifts++;
+      if(now)top=Math.max(top,v.scout.y);
+      if(was && !now && v.scout.y===landing[1])landed++;
+      was=now;
+   }
+   assert(lifts>=2 && landed>=2 && top>.12,'a kept lift should raise and lower the scout on each pass: '+[lifts,landed,top]);
+   // From the scout's eyes the recorded hand is a lift.
+   press('shore');
+   let eyeLow=Infinity,eyeHigh=-Infinity;
+   for(let i=0;i<Math.ceil(1.8*hz);i++) { feed();eyeLow=Math.min(eyeLow,v.eye[1]);eyeHigh=Math.max(eyeHigh,v.eye[1]); }
+   assert(v.mode==='shore' && eyeHigh-eyeLow>.09,'the scout view did not ride with the recorded hand: '+(eyeHigh-eyeLow));
+   press('table');
+   // Paused, it holds the scout up. A live hand can take it over; deleting the hand lets go.
+   for(let i=0;i<3*hz && !(v.scout.held?.side==='loop0' && v.scout.y>.08);i++)feed();
+   assert(v.scout.held?.side==='loop0');
+   elevator.paused=true;
+   const raised=v.scout.y;
+   feed(null,null,30);
+   assert(v.scout.held?.side==='loop0' && v.scout.y===raised,'a paused hand dropped the scout');
+   feed(null,grip(v.scout.x,v.scout.y,v.scout.z,'left'));
+   assert(v.scout.held?.side==='left' && !v.edit,'a live pinch could not take the scout from a recorded hand');
+   feed(null,null,hz);
+   assert(!v.scout.held && v.scout.y===landing[1]);
+   elevator.paused=false;
+   for(let i=0;i<3*hz && v.scout.held?.side!=='loop0';i++)feed();
+   assert(v.scout.held?.side==='loop0','the hand did not pick the scout up again');
+   elevator.paused=true;
+   press('remove0');
+   assert(!v.loops.length && !v.scout.held,'deleting the hand kept the scout held');
+   feed(null,null,hz);
+   assert(v.scout.y===landing[1]);
+
    fresh();sweep();press('keep');press('pause0');feed(null,null,55);
    const clip=v.loops[0],before=JSON.stringify(clip.frames),at=clip.time;
    const wrist=v.ghosts[0].pose[0],tip=v.ghosts[0].pose[9];
