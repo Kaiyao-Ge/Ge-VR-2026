@@ -477,9 +477,9 @@ module.exports = { loadAll };
       assert.ok(!/href="#story"/.test(html), 'the scene bar does not list it');
    });
 
-   await check('the hero line cites Strasburger and Simons & Chabris, and the page has no folded sections', () => {
+   await check('the hero line cites Strasburger, and the page has no folded sections', () => {
       const html = read('index.html');
-      assert.ok(html.includes('Only about 2 degrees of your view is sharp (Strasburger et al., 2011). In the gorilla study, half of viewers missed a person in a gorilla suit (Simons &amp; Chabris, 1999).'));
+      assert.ok(html.includes('Only about 2 degrees of your view is sharp (Strasburger et al., 2011).'));
       assert.ok(!/<details|<summary/.test(html), 'no <details> or <summary>');
    });
 

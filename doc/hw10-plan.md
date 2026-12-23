@@ -142,7 +142,7 @@ f1 `attention` (in `#complement`), f8 `tiers` and f9 `glasses` (in `#device`), f
   ≥ 6 minutes items with ≥ 2 `decision`, ≥ 2 `action` (each with `owner` a member and `due`), ≥ 1 `open`; every source resolves.
   Browser `word count is 2,000–2,500`: words of `#top, #complement, #device, #story, #boundaries, #closing` text in `p, li, h1,
   h2, h3`, not counting anything inside `figure` or `#notes`. Browser `every figcaption has at least 12 words`.
-  Browser `#notes lists the sources`: it contains "Simons", "Chabris", "1999", "Strasburger", "2011", "The Way Things Work",
+  Browser `#notes lists the sources`: it contains "Strasburger", "2011", "The Way Things Work",
   "1967", "archive.org/details/waythingswork0000vari_j3y5".
 - [ ] **Step 2: Run them; they fail.**
 - [ ] **Step 3: Write the text and `story.js`.** Every idea of the spec's sections 2–4 appears in its place (section 7's order);
@@ -151,8 +151,6 @@ f1 `attention` (in `#complement`), f8 `tiers` and f9 `glasses` (in `#device`), f
   HW9 numbers are the log's); future abilities are stated as assumptions ("we assume glasses that…"); the book is named as in
   the notes, never a chapter or page. Notes, exactly these sources (plus one line saying the HW9 numbers come from the author's
   headset log of 2026-11-17):
-  - Simons, D. J., & Chabris, C. F. (1999). Gorillas in our midst: Sustained inattentional blindness for dynamic events.
-    *Perception*, 28(9), 1059–1074.
   - Strasburger, H., Rentschler, I., & Jüttner, M. (2011). Peripheral vision and pattern recognition: A review. *Journal of
     Vision*, 11(5):13.
   - *The Way Things Work* (1967). New York: Simon and Schuster. https://archive.org/details/waythingswork0000vari_j3y5/

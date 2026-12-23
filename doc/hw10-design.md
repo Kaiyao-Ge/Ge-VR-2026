@@ -17,8 +17,7 @@ page convinced the idea is coherent, useful, and buildable, and who remembers th
 ## 2. The ideas (decided with the author)
 
 **2.1 The attention complement.** The human visual field is about 200° wide, but sharp vision (the fovea) covers about 2°; the
-rest is low in detail and colour and good mainly at motion. Attention is narrower still: in Simons and Chabris's "gorilla"
-study (1999) about half of the viewers missed a person in a gorilla suit walking through the scene. The glasses' cameras see the
+rest is low in detail and colour and good mainly at motion. The glasses' cameras see the
 whole field (and more, to the sides and behind); eye tracking says where the 2° is; the AI works on the rest, the complement.
 It never comments on what you are looking at unless you ask.
 
@@ -171,8 +170,7 @@ F6 and F7 carry the argument and are fully interactive. F4 and F5 are playback t
 button). F8 and F9 only reveal on click, hover or focus. If time runs short, simplify in this order, to a static figure with its
 caption: F9, F8, F5, F4. F1, F2, F3, F6 and F7 are never cut.
 
-**Sources and numbers** (my call). The physiology figures (about 200° of field, about 2° of sharp vision) and the gorilla study
-(Simons and Chabris, 1999, "Gorillas in our midst") are cited in a short Notes list at the end of the page. The tier latencies
+**Sources and numbers** (my call). The physiology figures (about 200° of field, about 2° of sharp vision) are cited in a short Notes list at the end of the page. The tier latencies
 (~20 ms, ~100 ms, seconds) are labelled as design targets, not measurements. The HW9 numbers are real, from the headset log of the
 test on 2026-11-17 (one report every 5 s, in VR, laptop and headset paired). F8 plots these, sampled every 20 s:
 
